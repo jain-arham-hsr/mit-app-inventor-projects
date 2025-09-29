@@ -1,0 +1,68 @@
+<!doctype html>
+<head>
+  <meta name="author" content="Arham Jain">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" type="text/css" href="https://firebasestorage.googleapis.com/v0/b/project-expression-97119.appspot.com/o/Dictionary.css?alt=media&token=6356d96e-b774-4595-a5a2-d96c3d96868d">
+  <title>Dictionary</title>
+</head>
+
+<body>
+  <script>  
+	var response = JSON.parse(window.AppInventor.getWebViewString());
+	var words = [];
+	var wordAddable = false;
+	const speaker_img = 'https://firebasestorage.googleapis.com/v0/b/project-expression-97119.appspot.com/o/speaker.png?alt=media&token=a4345220-7fec-4483-80b0-02ba42942aed';
+	document.write("<div class='search_results'>");
+	document.write("<button class='speech-btn' onclick=speak()><img class='speaker' src='"+speaker_img+"'></button>");
+    document.write("<dl id='search_results'>");
+	response.forEach (function(word_meaning) {
+		document.write("<dt>");
+		document.write("<p class='words'>"+word_meaning.word+"</p>");
+		words.push(word_meaning.word);
+		document.write("<p class='pronunciation'>"+word_meaning.phonetics[0].text+"</p>");
+		document.write("</dt>");
+		for (const [partOfSpeech, meanings] of Object.entries(word_meaning.meaning)) {
+			document.write("<dd>");
+			document.write("<p class='part-of-speech'>"+partOfSpeech+"</p>");
+			document.write("<ol>");
+			meanings.forEach(function(meaning) {
+				if (meaning.definition) {
+					document.write("<li class='definition-group'>");
+					document.write("<p>"+meaning.definition+"</p>");
+					wordAddable = true;
+					if (meaning.example) {
+						document.write("<p><q class='example'>"+meaning.example+"</q></p>");
+					}
+					if (meaning.synonyms) {
+						document.write("<dl><dt class='synonym-heading'>synonyms: </dt>");
+						meaning.synonyms.forEach(function(synonym) {
+							document.write("<dd class='synonym'>"+synonym+", </dd>");
+						});
+						document.write("</dl>");
+					}
+					document.write("</li>");
+				}
+			});
+			document.write("</ol>");
+			document.write("</dd>");
+		}
+	});
+    document.write("</dl>");
+	document.write("</div>");
+	if (wordAddable) {
+		document.write("<button onclick=add() class='add-word'>Add to your list</button>");
+	}
+	
+	function speak() {
+		window.AppInventor.setWebViewString(word);
+	}
+	
+	function add() {
+		[...new Set(words)].forEach (function(word) {
+			window.AppInventor.setWebViewString("Add Word: "+word);
+		});
+	}
+  </script>
+</body>
+</html>
